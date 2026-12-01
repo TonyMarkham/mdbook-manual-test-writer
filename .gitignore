@@ -10,6 +10,3 @@
 
 # Personal Claude Code settings.
 /.claude/settings.local.json
-
-# The review hooks' working files (.claude/hooks/common.py, STATE_DIR).
-/.claude/review/state/

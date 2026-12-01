@@ -31,12 +31,20 @@ Work on this repository is done when `cargo build`, `cargo clippy` and `cargo te
 
 ## Checks Inside a Run
 
-A run's checks are not this repository's. Against manual testing docs in a target repository, every role runs only:
+A run's checks are not this repository's. Against manual testing docs in a target repository, the only checks are:
 
 - `mdbook build <book> -d <new directory under the system temp dir>`, so the build output stays out of the worktree;
 - in a runbook book, `.claude/skills/mdbook-runbooks/bin/runbook check --book <book>`.
 
-No role ever runs a command that changes the machine, or runs `mdbook build` without `-d`. `PLAN.md` step 3 says where each rule lives.
+The run happens in a detached worktree. Beyond those checks, a role may run any operation that changes neither the computer nor the original repository, such as `git status`, `git diff`, reading files, or querying a code index. Inside the worktree, only `implement` and `address` write. Every other role leaves it as it found it.
+
+No role ever:
+
+- runs `mdbook build` without `-d`, or `mdbook serve`;
+- opens the built book or its print page, because mdBook's print page starts printing to a real printer as soon as it opens;
+- runs a command from a test page, a setup doc or a teardown doc, or any other command that changes the machine.
+
+`PLAN.md` step 3 says where each rule lives.
 
 ## Memory
 
