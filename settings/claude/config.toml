@@ -21,7 +21,7 @@ label_stub = "MT-1"
 # Plan the run is working from: the features to write manual tests for, and
 # any deviations from the mdbook skills. See the README for what it must answer.
 # Passed through as written: the sessions read it from the worktree, not here.
-target_plan = "MT-1.md"
+target_plan = "MANUAL-TESTS-PLAN.md"
 
 # Docs listed in place of "<reference-docs>" in a prompt. Optional.
 # Left as written too, for the same reason.
@@ -53,11 +53,11 @@ dangerously_approve = true
 
 # The git repo to make a worktree from: the target repository, with the mdbook
 # skills installed under .claude/skills/.
-source = "D:/git/example-project"
+source = "D:/git/sshepherd"
 
 # Where the new worktree goes.
 # Every other tool defaults its "directory" to this.
-destination = "D:/temp/worktrees/2026-12-01-example-project-MT-1"
+destination = "D:/temp/worktrees/2026-12-01-sshepherd-MT-1"
 
 # Branch to create and check out. Optional.
 # Leave it out and the worktree is made on a detached HEAD, with no branch.
@@ -128,20 +128,26 @@ copy_from_after_delete = [
     "../../.claude/skills/mdbook-write-plan/SKILL.md"
 ]
 
-# Files copied to a path you name, rather than under their own name. Optional.
-# Applied with "copy_from_after_delete", so they survive the deletes too.
+# Files or folders copied to a path you name, rather than under their own name.
+# Optional. Applied with "copy_from_after_delete", so they survive the deletes
+# too. A folder's contents merge into what is already at "to".
 #
 # The settings below cannot live in this repo's own .claude/: it has no
 # .mcp.json, so enabling the target's servers here would have Claude Code try to
 # start binaries that do not exist. They have to be born in the worktree. This
 # entry overwrites the target's own .claude/settings.json there.
 #
-# The runbook binary is gitignored in the target (its bin/.gitignore is "*"), so
-# the worktree has no copy. A runbook book needs it for `runbook check`. It has
-# to be copy_to: an absolute copy_from entry lands at the worktree root under
-# its own name. On Linux and macOS the name has no ".exe".
+# A target that gitignores .claude/ has no mdbook skills in a worktree made
+# from git, and every role stops without them. The skills entry brings in the
+# target's whole .claude/skills/, the runbook binary with it. A target that
+# tracks its skills needs only the runbook binary, which is gitignored even
+# then (its bin/.gitignore is "*") and which a runbook book needs for
+# `runbook check`. On Linux and macOS its name has no ".exe". Either has to be
+# copy_to: an absolute copy_from entry lands at the worktree root under its own
+# name.
 copy_to = [
     { from = "./worktree-settings.json", to = ".claude/settings.json" },
+    { from = "D:/git/sshepherd/.claude/skills", to = ".claude/skills" },
     #{ from = "D:/git/example-project/.claude/skills/mdbook-runbooks/bin/runbook.exe", to = ".claude/skills/mdbook-runbooks/bin/runbook.exe" }
 ]
 

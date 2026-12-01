@@ -6,16 +6,18 @@ use std::path::{Path, PathBuf};
 /// The table in `config.toml` this tool reads.
 pub const SECTION: &str = "worktree";
 
-/// One file copied to a path you name, rather than under its own name.
+/// One file or folder copied to a path you name, rather than under its own name.
 ///
 /// For things that have to be born in the worktree and cannot exist here. A
 /// `.claude/settings.json` enabling this repository's MCP servers is the case
 /// this was built for: put it in the source repository's own `.claude/` and the
-/// tooling here tries to start servers that do not exist locally.
+/// tooling here tries to start servers that do not exist locally. The other is
+/// a target's gitignored `.claude/skills/`, which a worktree made from git
+/// never has.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CopyTo {
-    /// File to read, relative to this config file.
+    /// File or folder to read, relative to this config file.
     pub from: PathBuf,
 
     /// Where it lands, relative to the worktree root.

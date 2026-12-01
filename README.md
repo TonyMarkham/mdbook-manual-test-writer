@@ -108,7 +108,9 @@ The docs are written into another repository, the target. Before a run, it needs
 - The mdbook skills installed under `.claude/skills/` with `install.sh` or `install.ps1` from
   `submodules/mdbook-llm-tools`: `mdbook-manual-tests`, `mdbook-base`, `mdbook-steps`,
   `mdbook-callouts`, `mdbook-os-shells`, `mdbook-expected`, `mdbook-source` and `mdbook-runbooks`.
-  Every role reads them from the worktree, and stops if one is missing.
+  Every role reads them from the worktree, and stops if one is missing. A target that gitignores
+  `.claude/` has none in a worktree made from git, so `copy_to` brings its `.claude/skills/` in.
+  See "Getting them into a worktree".
 - For a runbook book, one with a `runbook/` directory beside its `book.toml`, the runbook binary in
   `.claude/skills/mdbook-runbooks/bin/`. The installer puts it there and gitignores it, so a worktree
   has no copy until `copy_to` brings one in. See "Getting them into a worktree".
@@ -404,10 +406,11 @@ going to delete. That single arrow is the deliverable, and it is why `write` run
 > **`--remove` forces.** It runs `git worktree remove --force`, so uncommitted work in that tree is
 > discarded. Without the force, git refuses on a dirty tree and the flag would be useless.
 >
-> ### `copy_to`, for files that must be born in the worktree
+> ### `copy_to`, for files and folders that must be born in the worktree
 >
 > `copy_from` mirrors a relative path or uses a file's own name. Neither can rename, and some files
-> have to land somewhere they cannot live here.
+> have to land somewhere they cannot live here. `from` may be a file or a folder. A folder's contents
+> merge into whatever is already at `to`, overwriting files of the same name.
 >
 > ```toml
 > copy_to = [
@@ -438,6 +441,17 @@ going to delete. That single arrow is the deliverable, and it is why `write` run
 > ```
 >
 > On Linux and macOS the binary's name has no `.exe`.
+>
+> A target that gitignores all of `.claude/` has no mdbook skills in a worktree made from git, and
+> every role stops without them. Copy its whole `.claude/skills/` in instead, which brings the runbook
+> binary with it:
+>
+> ```toml
+> copy_to = [
+>     { from = "./worktree-settings.json", to = ".claude/settings.json" },
+>     { from = "D:/git/example-project/.claude/skills", to = ".claude/skills" },
+> ]
+> ```
 >
 > This is the one setting with no command line flag. `--copy-to from:to` needs a separator that cannot
 > appear in a path, and there is not one.
@@ -1724,14 +1738,17 @@ going to delete. That single arrow is the deliverable, and it is why `write` run
 >
 > copy_to = [
 >     { from = "./worktree-settings.json", to = ".claude/settings.json" },
->     # runbook books only; no ".exe" on Linux and macOS
->     { from = "D:/git/example-project/.claude/skills/mdbook-runbooks/bin/runbook.exe", to = ".claude/skills/mdbook-runbooks/bin/runbook.exe" },
+>     # a target that gitignores .claude/; brings the runbook binary too
+>     { from = "D:/git/example-project/.claude/skills", to = ".claude/skills" },
+>     # otherwise, runbook books only; no ".exe" on Linux and macOS
+>     #{ from = "D:/git/example-project/.claude/skills/mdbook-runbooks/bin/runbook.exe", to = ".claude/skills/mdbook-runbooks/bin/runbook.exe" },
 > ]
 > ```
 >
 > `settings/claude/config.toml` has the full list. `settings.json` comes through `copy_to` rather than
-> the list above, because the version the worktree needs cannot exist in this repo, and so does the
-> runbook binary, which the target gitignores. See `copy_to` in the `worktree` section.
+> the list above, because the version the worktree needs cannot exist in this repo. So do the
+> target's skills when it gitignores them, and the runbook binary, which the target always
+> gitignores. See `copy_to` in the `worktree` section.
 >
 > Miss `mdbook-review-contract.md` and the reviewers start with no rules and no report format. It is
 > the one entry whose absence is silent. `cargo test` checks that the config names it, along with every

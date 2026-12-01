@@ -66,11 +66,12 @@ fn landing_place(entry: &Path, from: &Path) -> Result<PathBuf> {
         .ok_or_else(|| Error::copy_name_not_derivable(from))
 }
 
-/// Copy one file to a path you name inside the worktree.
+/// Copy one file or folder to a path you name inside the worktree.
 ///
 /// Unlike `entry`, neither side is guessed: `from` is read as given and `to` is
-/// taken as written, relative to the worktree root. Missing parent directories
-/// are created, and an existing file is overwritten.
+/// taken as written, relative to the worktree root. A folder's contents are
+/// copied into `to`, merging with whatever is already there. Missing parent
+/// directories are created, and existing files are overwritten.
 pub fn named(from: &Path, worktree: &Path, to: &Path) -> Result<()> {
     // Writing is destructive, so refuse anything that could reach outside the
     // worktree: absolute paths, and any `..` climbing past the root.
@@ -78,14 +79,18 @@ pub fn named(from: &Path, worktree: &Path, to: &Path) -> Result<()> {
         return Err(Error::copy_target_escapes(to));
     }
 
-    if !from.is_file() {
-        return Err(Error::copy_source_unreadable(
-            from,
-            std::io::Error::new(std::io::ErrorKind::NotFound, "not a file"),
-        ));
-    }
+    let target = worktree.join(to);
 
-    copy_file(from, &worktree.join(to))
+    if from.is_dir() {
+        copy_contents(from, &target)
+    } else if from.is_file() {
+        copy_file(from, &target)
+    } else {
+        Err(Error::copy_source_unreadable(
+            from,
+            std::io::Error::new(std::io::ErrorKind::NotFound, "not a file or folder"),
+        ))
+    }
 }
 
 fn copy_file(from: &Path, to: &Path) -> Result<()> {
