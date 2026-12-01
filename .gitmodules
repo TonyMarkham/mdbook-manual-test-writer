@@ -1,0 +1,6 @@
+[submodule "submodules/mature-plan"]
+	path = submodules/mature-plan
+	url = https://github.com/TonyMarkham/mature-plan.git
+[submodule "submodules/mdbook-llm-tools"]
+	path = submodules/mdbook-llm-tools
+	url = https://github.com/TonyMarkham/mdbook-llm-tools.git

@@ -1,0 +1,15 @@
+# Build output.
+/target
+
+# IDE settings, personal to whoever is editing.
+/.idea
+
+# Copied-in MCP/index tooling, same role it plays in mature-plan.
+/.soul
+/.refactor-radar
+
+# Personal Claude Code settings.
+/.claude/settings.local.json
+
+# The review hooks' working files (.claude/hooks/common.py, STATE_DIR).
+/.claude/review/state/
