@@ -1,0 +1,14 @@
+# Which config file every tool reads. `active` names the session layer in
+# effect, and that layer's table names its config file, relative to this file.
+#
+# A prepared worktree may carry its own mdbook-runtime.toml, and that one
+# describes the job better than this general copy. When it is there, it wins.
+#
+# The name has an mdbook- prefix because mature-plan runs inside this
+# repository's worktrees and reads runtime.toml from them.
+
+active = "claude"
+
+[claude]
+
+config = "settings/claude/config.toml"

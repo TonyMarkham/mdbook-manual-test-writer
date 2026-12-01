@@ -1,0 +1,16 @@
+[package]
+name              = "address"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+clap              = { workspace = true }
+common            = { workspace = true }
+error-location    = { workspace = true }
+herdr             = { workspace = true }
+serde             = { workspace = true }
+thiserror         = { workspace = true }
+toml              = { workspace = true }
+
+[lints]
+workspace         = true

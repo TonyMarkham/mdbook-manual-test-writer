@@ -1,0 +1,6 @@
+/review-<lens> <diff-path> <report-path>
+
+Worktree under review: <worktree-path>
+Baseline tree: <baseline-tree>
+Plan: <plan-path>
+Reference Docs: <reference-docs>

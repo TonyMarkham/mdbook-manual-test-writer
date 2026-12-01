@@ -1,0 +1,8 @@
+/mdbook-address-findings <findings-path> <response-path>
+
+Answer the findings of review pass <pass>, then correct what you accept.
+
+Worktree: <worktree-path>
+Diff reviewed: <diff-path>
+Plan: <plan-path>
+Reference Docs: <reference-docs>

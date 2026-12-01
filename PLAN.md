@@ -24,6 +24,26 @@ skills. The run converges after three clean passes in a row.
   `reference/authoring.md`). The runbooks skill only applies in a runbook book, one with a
   `runbook/` directory beside its `book.toml`.
 
+## Naming
+
+mature-plan runs inside this repository's worktrees, and reads `runtime.toml` and `.claude/` from
+them. So anything here whose path would match one of mature-plan's gets an `mdbook-` prefix:
+
+| mature-plan | This repository | Slash command here |
+|---|---|---|
+| `mp:runtime.toml` | `mdbook-runtime.toml` | |
+| `mp:.claude/skills/implement-plan/` | `.claude/skills/mdbook-implement-plan/` | `/mdbook-implement-plan` |
+| `mp:.claude/skills/aggregate-review/` | `.claude/skills/mdbook-aggregate-review/` | `/mdbook-aggregate-review` |
+| `mp:.claude/skills/address-findings/` | `.claude/skills/mdbook-address-findings/` | `/mdbook-address-findings` |
+| `mp:.claude/skills/write-plan/` | `.claude/skills/mdbook-write-plan/` | `/mdbook-write-plan` |
+| `mp:.claude/references/review-contract.md` | `.claude/references/mdbook-review-contract.md` | |
+| `mp:.claude/references/plan-operation-format.md` | `.claude/references/mdbook-plan-operation-format.md` | |
+
+Each skill's `name:` frontmatter is its directory name, so its slash command carries the prefix too.
+
+The crate and binary names, `settings/`, and the eight lens skills and agents keep their names: none
+of them matches a path of mature-plan's.
+
 ## The input plan
 
 A run starts from a plan in the target repository, its `target_plan`. It names:
@@ -71,8 +91,8 @@ The user has confirmed all four.
    leave `mdbook-source` and `mdbook-base` with almost nothing to find in most runs, while
    `mdbook-manual-tests` would carry most of the rules alone.
 2. **The opencode path is dropped.** The run is Claude-only, so `settings/opencode/`,
-   `mp:README-OC-GLM.md` and `mp:opencode.json` don't come across. `runtime.toml` and its lookup
-   stay, so a prepared worktree can still carry its own config.
+   `mp:README-OC-GLM.md` and `mp:opencode.json` don't come across. The runtime file and its lookup
+   stay, as `mdbook-runtime.toml`, so a prepared worktree can still carry its own config.
 3. **Questions the code doesn't settle.** The mdbook-manual-tests skill says to ask the user when
    the code doesn't settle a result (`ml:skills/mdbook-manual-tests/SKILL.md:76-79`, "Add or
    change tests" step 2). In a run:
@@ -107,9 +127,10 @@ The user has confirmed all four.
    still leave it as they found it, as in mature-plan. That is why `mdbook build` keeps its `-d`:
    build output would otherwise land in the tree under review.
 
-Assumed without asking, because each is the smaller change: the six binaries keep their names, and
-so do the skills `implement-plan`, `aggregate-review`, `address-findings` and `write-plan`. Their
-contents change; their names and slash commands don't.
+Assumed without asking, because it is the smaller change: the six binaries keep their names. The
+skills `mdbook-implement-plan`, `mdbook-aggregate-review`, `mdbook-address-findings` and
+`mdbook-write-plan` are mature-plan's four, with the `mdbook-` prefix "Naming" requires, and their
+slash commands carry it too.
 
 ## What stays exactly as it is in mature-plan
 
@@ -136,11 +157,15 @@ must exit 0.
 ### 1. Bring the workspace across
 
 Copy these from `mp:` to the repository root, unchanged: `Cargo.toml`, `Cargo.lock`, `crates/`
-(all eight crates) and `runtime.toml`. This repository's `.gitignore` already covers everything
-`mp:.gitignore` does.
+(all eight crates), and `mp:runtime.toml` as `mdbook-runtime.toml`. This repository's `.gitignore`
+already covers everything `mp:.gitignore` does.
 
 Run `cargo build`, `cargo clippy` and `cargo test` on the copy as it stands. If any of them fails,
 stop and tell the user: the failure came from `mature-plan`, and fixing it isn't this step's job.
+
+Then point the code at `mdbook-runtime.toml` ("Naming"): `FILE_NAME` in
+`crates/common/src/runtime.rs`, `RUNTIME_TOML_FILE_PATH` in all six `crates/*/src/main.rs`, and every
+doc comment and error message that names the file.
 
 Then remove the opencode layer (decision 2):
 
@@ -149,7 +174,7 @@ Then remove the opencode layer (decision 2):
   is. Update the doc comment above `Document`, which says "these two layers".
 - `mp:crates/worktree/src/copy.rs:17-23` (doc comment on `entry`): the example names
   `settings/opencode/`. Change it to `settings/claude/`.
-- `runtime.toml`: `active = "claude"`. Drop the `[opencode]` table and the comment lines about
+- `mdbook-runtime.toml`: `active = "claude"`. Drop the `[opencode]` table and the comment lines about
   switching layers.
 
 ### 2. Eight lenses in the code
@@ -235,17 +260,18 @@ Each rule is written into the place that binds each role:
 
 | Where | mature-plan text it replaces | What it says here |
 |---|---|---|
-| `review-contract.md` "What you may run" | `mp:.claude/references/review-contract.md:96-159` | Run the two checks, and read the built HTML in the temp directory. The "Never run" list is the one above, plus mature-plan's Git rules. The `git status --porcelain` proof stays. Test counts are removed, because there are no tests. |
-| `implement-plan` §6 Work | `mp:.claude/skills/implement-plan/SKILL.md:90-98` | Replaces formatter, compiler, tests and linter with the two checks, run after the last page and again after every correction. |
-| `address-findings` "Then validate" | `mp:.claude/skills/address-findings/SKILL.md:153-169` | Same replacement. The test-count paragraph goes. |
-| `aggregate-review` arbitration | `mp:.claude/skills/aggregate-review/SKILL.md:140-143` | "You may run anything that does not change the tree" becomes "the two checks, and reading". |
-| `write-plan` | `mp:.claude/skills/write-plan/SKILL.md:62-63` | The writer reads, and runs at most the two checks. |
-| `plan-operation-format.md` "Verification" | `mp:.claude/references/plan-operation-format.md:258-274` | The final verification the person runs is the same two commands, with `-d` to a temp directory. See step 9. |
+| `mdbook-review-contract.md` "What you may run" | `mp:.claude/references/review-contract.md:96-159` | Run the two checks, and read the built HTML in the temp directory. The "Never run" list is the one above, plus mature-plan's Git rules. The `git status --porcelain` proof stays. Test counts are removed, because there are no tests. |
+| `mdbook-implement-plan` §6 Work | `mp:.claude/skills/implement-plan/SKILL.md:90-98` | Replaces formatter, compiler, tests and linter with the two checks, run after the last page and again after every correction. |
+| `mdbook-address-findings` "Then validate" | `mp:.claude/skills/address-findings/SKILL.md:153-169` | Same replacement. The test-count paragraph goes. |
+| `mdbook-aggregate-review` arbitration | `mp:.claude/skills/aggregate-review/SKILL.md:140-143` | "You may run anything that does not change the tree" becomes "the two checks, and reading". |
+| `mdbook-write-plan` | `mp:.claude/skills/write-plan/SKILL.md:62-63` | The writer reads, and runs at most the two checks. |
+| `mdbook-plan-operation-format.md` "Verification" | `mp:.claude/references/plan-operation-format.md:258-274` | The final verification the person runs is the same two commands, with `-d` to a temp directory. See step 9. |
 | `settings/claude/config.toml` | `mp:settings/claude/config.toml:117-120`, `:168-174` | `[worktree].commands` and `[review].commands` ship empty, with a comment: index rebuilds only, nothing that touches the machine outside the worktree. |
 
 ### 4. The review contract
 
-Copy `mp:.claude/references/review-contract.md` to `.claude/references/review-contract.md`, then:
+Copy `mp:.claude/references/review-contract.md` to `.claude/references/mdbook-review-contract.md`,
+then:
 
 - **Inputs** (`:13-45`, "Inputs you require"): read the diff, the plan, the augmentation, every
   reference doc, and then always the mdbook skills, in full. That is `mdbook-manual-tests/SKILL.md`,
@@ -300,7 +326,7 @@ Copy `mp:.claude/references/review-contract.md` to `.claude/references/review-co
 For each lens in step 2:
 
 - `.claude/agents/audit-<lens>.md`, shaped like `mp:.claude/agents/audit-*.md`: frontmatter, a
-  pointer to the contract, "What this lens presses on" taken from step 2's table, written out, and
+  pointer to the contract at `.claude/references/mdbook-review-contract.md`, "What this lens presses on" taken from step 2's table, written out, and
   "What this lens is not" naming the other seven. Tools are `Read, Write, Glob, Grep, Bash`.
   `DesignSync` goes, because nothing here uses it. There is still no `Edit` tool.
 - `.claude/skills/review-<lens>/SKILL.md`, copied from any `mp:.claude/skills/review-*/SKILL.md`
@@ -309,13 +335,15 @@ For each lens in step 2:
 Each agent names the mdbook skill sections its lens presses on, by file and heading, so the
 reviewer reads those sections first. The contract still makes it read every skill in full.
 
-### 6. `implement-plan`
+### 6. `mdbook-implement-plan`
 
-Copy `mp:.claude/skills/implement-plan/SKILL.md` to `.claude/skills/implement-plan/SKILL.md`. Keep
+Copy `mp:.claude/skills/implement-plan/SKILL.md` to `.claude/skills/mdbook-implement-plan/SKILL.md`.
+Keep
 §1 Confirm (`:17-29`), §3 Boundaries (`:49-59`), §7 Report (`:100-113`) and "When to involve the
 user" (`:115-139`). Change the rest:
 
-- **Description and title:** writing manual testing docs from a plan.
+- **Name, description and title:** `name: mdbook-implement-plan`, and writing manual testing docs
+  from a plan.
 - **§2 Read before you write** (`:31-47`): the plan, then the reference docs, then the mdbook
   skills as listed in step 4, all in full, before the first edit. If a skill file isn't in the
   worktree, stop and say so. That means the target never installed it, or provisioning missed it.
@@ -351,9 +379,12 @@ user" (`:115-139`). Change the rest:
 - **§7 Report** also lists every page written, and confirms that every literal result the
   implementer wrote carries `__unverified__`.
 
-### 7. `aggregate-review`
+### 7. `mdbook-aggregate-review`
 
-Copy `mp:.claude/skills/aggregate-review/SKILL.md`, then:
+Copy `mp:.claude/skills/aggregate-review/SKILL.md` to `.claude/skills/mdbook-aggregate-review/SKILL.md`,
+then:
+
+- The frontmatter's name becomes `name: mdbook-aggregate-review`.
 
 - `:18` "Three reviewers" becomes "Eight reviewers".
 - **Authority order** (`:133-138`): level 1 also covers what the plan and augmentation settle,
@@ -370,9 +401,12 @@ Copy `mp:.claude/skills/aggregate-review/SKILL.md`, then:
 
 Everything else stays, including convergence (`:166-188`) and the report format (`:190-228`).
 
-### 8. `address-findings`
+### 8. `mdbook-address-findings`
 
-Copy `mp:.claude/skills/address-findings/SKILL.md`, then:
+Copy `mp:.claude/skills/address-findings/SKILL.md` to `.claude/skills/mdbook-address-findings/SKILL.md`,
+then:
+
+- The frontmatter's name becomes `name: mdbook-address-findings`.
 
 - **Reference docs** (`:46-58`): also the mdbook skills, as listed in step 4.
 - **Answer before you correct** (`:60-85`): the prose paragraph becomes the page-prose rule from
@@ -388,11 +422,14 @@ Copy `mp:.claude/skills/address-findings/SKILL.md`, then:
   "Add or change tests" step 3 requires it, and leaving any of them out is a finding next pass.
 - `:220` "three reviewers" becomes "the reviewers".
 
-### 9. `write-plan` and the plan format
+### 9. `mdbook-write-plan` and the plan format
 
-Copy `mp:.claude/skills/write-plan/SKILL.md` and `mp:.claude/references/plan-operation-format.md`.
-`write-plan` changes only where step 3 says, and where `:86` asks for "the crates or areas", which
-becomes "the pages or areas". The format changes:
+Copy `mp:.claude/skills/write-plan/SKILL.md` to `.claude/skills/mdbook-write-plan/SKILL.md`, and
+`mp:.claude/references/plan-operation-format.md` to
+`.claude/references/mdbook-plan-operation-format.md`. `mdbook-write-plan` changes only where step 3
+says, where `:86` asks for "the crates or areas", which becomes "the pages or areas", and in its name
+and its pointers to the format: `name: mdbook-write-plan`, and every pointer to the format names
+`.claude/references/mdbook-plan-operation-format.md`. The format changes:
 
 - **Stage order** (`:58-75`): replace the Rust order with:
   1. Repository files outside the book, only those the plan named, such as `.gitignore`.
@@ -431,7 +468,9 @@ becomes "the pages or areas". The format changes:
 
 Create `settings/claude/` from `mp:settings/claude/`.
 
-- `prompts/*.txt`: copy all five unchanged. Their placeholders are the binaries' contract.
+- `prompts/*.txt`: copy all five. The slash commands of the four renamed skills become
+  `/mdbook-implement-plan`, `/mdbook-aggregate-review`, `/mdbook-address-findings` and
+  `/mdbook-write-plan`. Everything else is unchanged: the placeholders are the binaries' contract.
 - `worktree-settings.json`: `{ "enabledMcpjsonServers": [] }`. The user lists the target's
   `.mcp.json` servers here, if it has any.
 - `config.toml`, from `mp:settings/claude/config.toml`, with example values for a target
@@ -442,9 +481,9 @@ Create `settings/claude/` from `mp:settings/claude/`.
     with it. Delete `.claude/agents`, `.claude/commands`, `.claude/hooks` and
     `.claude/settings.local.json`. `copy_to` overwrites `.claude/settings.json`.
   - `[worktree].copy_from_after_delete` (`:89-103`): this repository's
-    `../../.claude/references/{review-contract,plan-operation-format}.md`, the eight agents, the
-    eight review skills, and `implement-plan`, `aggregate-review`, `address-findings` and
-    `write-plan`.
+    `../../.claude/references/{mdbook-review-contract,mdbook-plan-operation-format}.md`, the eight
+    agents, the eight review skills, and `mdbook-implement-plan`, `mdbook-aggregate-review`,
+    `mdbook-address-findings` and `mdbook-write-plan`.
   - `[worktree].copy_to` (`:111-113`): add a commented entry for the runbook binary. It is
     gitignored in the target (`ml:install.sh:185-203` writes `bin/.gitignore` as `*`), so the
     worktree has no copy:
@@ -481,7 +520,8 @@ Add unit tests that return `Result`, since the workspace lints deny `unwrap`, `e
 - `common::passes::LENSES` holds eight distinct names, each lowercase words joined by hyphens.
 - For every lens, `.claude/agents/audit-<lens>.md` and `.claude/skills/review-<lens>/SKILL.md`
   exist in this repository, found from `CARGO_MANIFEST_DIR`. `settings/claude/config.toml`'s
-  `copy_from_after_delete` names both, along with `review-contract.md`. A missing contract is the
+  `copy_from_after_delete` names both, along with `mdbook-review-contract.md`. A missing contract is
+  the
   silent failure `mp:README.md:1558-1559` warns about.
 
 Done when:

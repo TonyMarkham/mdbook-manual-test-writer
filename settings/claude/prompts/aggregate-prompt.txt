@@ -1,0 +1,9 @@
+/mdbook-aggregate-review <reports>
+
+Consolidate review pass <pass> into <output-path>
+
+Worktree: <worktree-path>
+Diff reviewed: <diff-path>
+Plan: <plan-path>
+Converged after: <convergence-passes> consecutive clean passes
+<history>

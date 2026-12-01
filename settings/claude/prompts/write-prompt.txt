@@ -1,0 +1,7 @@
+/mdbook-write-plan <diff-path> <output-path>
+
+Write the settled implementation of pass <pass> as a guided plan.
+
+Settled tree: <worktree-path>
+Target repository: <source-path>
+Original plan: <plan-path>

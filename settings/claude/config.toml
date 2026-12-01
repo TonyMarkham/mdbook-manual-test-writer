@@ -1,0 +1,292 @@
+# One file for every tool here. Paths are relative to this file unless a
+# comment says otherwise.
+#
+# This file lives in settings/claude/, so the entries reaching this
+# repository's own shared material — the `../../.claude` ones below — climb
+# out of it. Everything else is absolute or read from the worktree.
+#
+# Each tool reads `[global]` and its own `[<binary>]` table. A field set in a
+# table beats the same field in `[global]`, and a flag on the command line beats
+# both. Tables for other tools are ignored, so each one only has to know its own
+# share of this file.
+#
+# Moving the whole run to a new plan is `label_stub` and `target_plan` below.
+# Moving it to a new worktree is `[worktree].destination`.
+
+[global]
+
+# Start of every workspace name, with each table's "label_suffix" after it.
+label_stub = "MT-1"
+
+# Plan the run is working from: the features to write manual tests for, and
+# any deviations from the mdbook skills. See the README for what it must answer.
+# Passed through as written: the sessions read it from the worktree, not here.
+target_plan = "MT-1.md"
+
+# Docs listed in place of "<reference-docs>" in a prompt. Optional.
+# Left as written too, for the same reason.
+#
+# The mdbook skills are not listed here. The skills and agents read them from
+# the worktree's .claude/skills/ anyway, in full, on every run.
+reference_docs = [
+    "AGENTS.md"
+]
+
+# Where the diff and the reports are written. Optional.
+# Relative to the worktree root, not to this file. Defaults to ".review".
+# The diff excludes this directory, so a second pass does not review the first
+# pass's reports.
+reports = ".review"
+
+# Skip every permission check in the sessions. Optional, defaults to false.
+# Only defensible because the worktree is disposable. Override for one run with
+# --no-dangerously-approve.
+dangerously_approve = true
+
+
+# ---------------------------------------------------------------------------- #
+
+[worktree]
+
+# Nothing in this table is inherited from [global]. This tool runs before there
+# is a plan to name or a workspace to label.
+
+# The git repo to make a worktree from: the target repository, with the mdbook
+# skills installed under .claude/skills/.
+source = "D:/git/example-project"
+
+# Where the new worktree goes.
+# Every other tool defaults its "directory" to this.
+destination = "D:/temp/worktrees/2026-12-01-example-project-MT-1"
+
+# Branch to create and check out. Optional.
+# Leave it out and the worktree is made on a detached HEAD, with no branch.
+# branch = "my-feature"
+
+# What to branch off of. Optional. Defaults to the repo's current HEAD.
+# start_point = "main"
+
+# Directories copied into the worktree after it is made, each under its own
+# name. Optional. Useful for untracked folders like ".soul".
+#
+# A code index is only worth copying with a rebuild of it in "commands" below
+# and in [review].commands. Without one, the deletes leave the reviewers an
+# empty index. So these, the index deletes below and those rebuilds go in
+# together, or not at all.
+copy_from = [
+    #"D:/git/example-project/.soul",
+    #"D:/git/example-project/.refactor-radar"
+]
+
+# Paths to delete from the worktree, relative to its root. Optional.
+# Runs last, so it can remove things "copy_from" brought in.
+# Folders go with everything inside them. Missing paths are ignored.
+#
+# Not the whole of .claude: that would take the target's mdbook skills, under
+# .claude/skills/, with it. Only the parts that would run their own agents,
+# commands or hooks inside the sessions, and personal settings.
+delete = [
+    #".soul/index.db",
+    #".refactor-radar/fts.db",
+    #".refactor-radar/fts.db-shm",
+    #".refactor-radar/fts.db-wal",
+    #".refactor-radar/content.db",
+    #".refactor-radar/content.db-shm",
+    #".refactor-radar/content.db-wal",
+    #".refactor-radar/fts.tantivy",
+    ".claude/agents",
+    ".claude/commands",
+    ".claude/hooks",
+    ".claude/settings.local.json"
+]
+
+# Same as "copy_from", but applied after the deletes above, so whatever it
+# brings in survives them. Optional.
+copy_from_after_delete = [
+    #"../../.claude/settings.local.json",
+    "../../.claude/references/mdbook-review-contract.md",
+    "../../.claude/references/mdbook-plan-operation-format.md",
+    "../../.claude/agents/audit-plan-fidelity.md",
+    "../../.claude/agents/audit-repo-directives.md",
+    "../../.claude/agents/audit-truth-against-the-code.md",
+    "../../.claude/agents/audit-layout-summary-and-links.md",
+    "../../.claude/agents/audit-page-and-step-structure.md",
+    "../../.claude/agents/audit-commands-platforms-and-elevation.md",
+    "../../.claude/agents/audit-machine-safety.md",
+    "../../.claude/agents/audit-book-wiring-and-rendering.md",
+    "../../.claude/skills/review-plan-fidelity/SKILL.md",
+    "../../.claude/skills/review-repo-directives/SKILL.md",
+    "../../.claude/skills/review-truth-against-the-code/SKILL.md",
+    "../../.claude/skills/review-layout-summary-and-links/SKILL.md",
+    "../../.claude/skills/review-page-and-step-structure/SKILL.md",
+    "../../.claude/skills/review-commands-platforms-and-elevation/SKILL.md",
+    "../../.claude/skills/review-machine-safety/SKILL.md",
+    "../../.claude/skills/review-book-wiring-and-rendering/SKILL.md",
+    "../../.claude/skills/mdbook-implement-plan/SKILL.md",
+    "../../.claude/skills/mdbook-aggregate-review/SKILL.md",
+    "../../.claude/skills/mdbook-address-findings/SKILL.md",
+    "../../.claude/skills/mdbook-write-plan/SKILL.md"
+]
+
+# Files copied to a path you name, rather than under their own name. Optional.
+# Applied with "copy_from_after_delete", so they survive the deletes too.
+#
+# The settings below cannot live in this repo's own .claude/: it has no
+# .mcp.json, so enabling the target's servers here would have Claude Code try to
+# start binaries that do not exist. They have to be born in the worktree. This
+# entry overwrites the target's own .claude/settings.json there.
+#
+# The runbook binary is gitignored in the target (its bin/.gitignore is "*"), so
+# the worktree has no copy. A runbook book needs it for `runbook check`. It has
+# to be copy_to: an absolute copy_from entry lands at the worktree root under
+# its own name. On Linux and macOS the name has no ".exe".
+copy_to = [
+    { from = "./worktree-settings.json", to = ".claude/settings.json" },
+    #{ from = "D:/git/example-project/.claude/skills/mdbook-runbooks/bin/runbook.exe", to = ".claude/skills/mdbook-runbooks/bin/runbook.exe" }
+]
+
+# Shell commands run inside the worktree, in order, once every step above has
+# worked. Optional. The first one to fail stops the rest.
+#
+# Index rebuilds only: nothing that touches the machine outside the worktree.
+# They run through `sh -c` on Linux and macOS and `pwsh` on Windows, so write
+# each entry for the shell of the machine the run is on.
+commands = []
+
+# ---------------------------------------------------------------------------- #
+
+[implement]
+
+# File holding the opening prompt for the session.
+prompt = "./prompts/implement-prompt.txt"
+
+# No "label_suffix": this runs first, so it gets the bare stub. -> "MT-1"
+
+# Directory to start the session in. Optional.
+# Defaults to [worktree].destination.
+# directory = "/tmp/..."
+
+# Program to start. Optional. Defaults to "claude".
+# program = "claude"
+
+# Arguments passed before the prompt. Optional.
+# args = ["--permission-mode", "acceptEdits"]
+
+# ---------------------------------------------------------------------------- #
+
+[review]
+
+# File holding the opening prompt for each reviewer.
+prompt = "./prompts/review-prompt.txt"
+
+# -> "MT-1 review"
+label_suffix = "review"
+
+# Worktree to review. Optional. Defaults to [worktree].destination.
+# directory = "D:/temp/worktrees/2026-12-01-example-project-MT-1"
+
+# Paths left out of the diff, relative to the worktree root. Optional.
+# For scaffolding the worktree carries that was never part of the work.
+# Covers deletions as well as additions, which a .gitignore in the worktree
+# cannot: an ignore rule only governs files git does not already track.
+exclude = [".claude"]
+
+# Shell commands run in the worktree before any reviewer starts. Optional.
+# The reviewers query these indexes, so they are rebuilt against the implemented
+# tree first: the copies that came in with the worktree describe the source
+# repository as it was when it was made.
+#
+# Runs before the diff is captured, so the snapshot and the tree the reviewers
+# inspect are the same state, and before the pass directory is claimed, so a
+# failure here leaves nothing behind. The first one to fail stops the rest.
+#
+# Index rebuilds only: nothing that touches the machine outside the worktree.
+# They run through `sh -c` on Linux and macOS and `pwsh` on Windows, so write
+# each entry for the shell of the machine the run is on. For example, with the
+# index copied in above:
+#   "./.soul/indexer index"
+commands = []
+
+# Program to start. Optional. Defaults to "claude".
+# program = "claude"
+
+# Arguments passed before the prompt. Optional.
+# args = ["--agent", "plan-reviewer"]
+
+# ---------------------------------------------------------------------------- #
+
+[aggregate]
+
+# File holding the opening prompt.
+prompt = "./prompts/aggregate-prompt.txt"
+
+# -> "MT-1 aggregate"
+label_suffix = "aggregate"
+
+# Worktree whose reviews are being aggregated. Optional.
+# Defaults to [worktree].destination.
+# directory = "D:/temp/worktrees/2026-12-01-example-project-MT-1"
+
+# Consecutive clean passes that mean the implementation has converged.
+# Optional, defaults to 3. Three passes in a row is this repository's figure
+# (AGENTS.md, Purpose): each clean pass is every lens finding nothing on the
+# same tree. Lowering it to 1 buys speed by accepting a single clean pass as
+# the whole answer.
+convergence_passes = 3
+
+# Program to start. Optional. Defaults to "claude".
+# program = "claude"
+
+# Arguments passed before the prompt. Optional.
+# args = ["--agent", "mdbook-aggregate-review"]
+
+# ---------------------------------------------------------------------------- #
+
+[address]
+
+# File holding the opening prompt.
+prompt = "./prompts/address-prompt.txt"
+
+# -> "MT-1 address"
+label_suffix = "address"
+
+# The inherited "reference_docs" are the same conventions the implementer was
+# held to: a correction that breaks one is a finding next pass.
+
+# Worktree whose findings are being answered. Optional.
+# Defaults to [worktree].destination.
+# directory = "D:/temp/worktrees/2026-12-01-example-project-MT-1"
+
+# Program to start. Optional. Defaults to "claude".
+# program = "claude"
+
+# Arguments passed before the prompt. Optional.
+# args = ["--agent", "mdbook-address-findings"]
+
+# ---------------------------------------------------------------------------- #
+
+[write]
+
+# File holding the opening prompt.
+prompt = "./prompts/write-prompt.txt"
+
+# -> "MT-1 write"
+label_suffix = "write"
+
+# The output is named after the plan: "MT-1.md" becomes "MT-1-mature.md".
+
+# Worktree holding the settled implementation. Optional.
+# Defaults to [worktree].destination.
+# directory = "D:/temp/worktrees/2026-12-01-example-project-MT-1"
+
+# Repository the plan is written into. Optional.
+# Defaults to the repository the worktree belongs to, read from git.
+# This is the one write outside the worktree in the whole arrangement, and it
+# has to be: the worktree is deleted and the plan is the deliverable.
+# source = "D:/git/example-project"
+
+# Program to start. Optional. Defaults to "claude".
+# program = "claude"
+
+# Arguments passed before the prompt. Optional.
+# args = ["--agent", "..."]
