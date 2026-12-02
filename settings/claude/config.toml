@@ -16,7 +16,7 @@
 [global]
 
 # Start of every workspace name, with each table's "label_suffix" after it.
-label_stub = "MT-1"
+label_stub = "2-14"
 
 # Plan the run is working from: the features to write manual tests for, and
 # any deviations from the mdbook skills. See the README for what it must answer.
@@ -57,7 +57,7 @@ source = "D:/git/sshepherd"
 
 # Where the new worktree goes.
 # Every other tool defaults its "directory" to this.
-destination = "D:/temp/worktrees/2026-12-01-sshepherd-MT-1"
+destination = "D:/temp/worktrees/2026-12-01-sshepherd-2-14"
 
 # Branch to create and check out. Optional.
 # Leave it out and the worktree is made on a detached HEAD, with no branch.
