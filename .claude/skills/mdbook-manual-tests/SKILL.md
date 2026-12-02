@@ -1,6 +1,6 @@
 ---
 name: mdbook-manual-tests
-description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md and any sub-directories grouping its tests, shared setup and teardown docs in common/setup/ and common/teardown/ with a README.md table of contents in common/, common/setup/ and common/teardown/, and one page per test made of a Purpose card, a Setup card linking one setup doc, numbered steps each opening with a Why callout, a Teardown card and a Next card, each test written once, with every command in an OS shell block, elevated commands wrapped in an Elevated callout, and every result written by Claude marked unverified. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
+description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, a 00-before-you-start/ directory holding what every test needs and the steps run first, one directory per feature with its own summary README.md and any sub-directories grouping its tests, every feature, group and test numbered in run order with a two-digit prefix such as 02-service/01-disable-the-service.md and titled to match, shared setup and teardown docs in common/setup/ and common/teardown/ with a README.md table of contents in common/, common/setup/ and common/teardown/, and one page per test made of a Purpose card, a Setup card linking one setup doc, numbered steps each opening with a Why callout, a Teardown card and a Next card, each test written once, with every command in an OS shell block, elevated commands wrapped in an Elevated callout, and every result written by Claude marked unverified. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
 ---
 
 # mdBook manual testing
@@ -63,7 +63,8 @@ the user agrees.
 4. Read the project's code and documentation, and propose the features and the
    tests in each, in test order: one behaviour per test. Write nothing until the
    user agrees to the list.
-5. Create `src/manual-testing/README.md`, each feature's directory and
+5. Create `src/manual-testing/README.md`, `00-before-you-start/` with its
+   `README.md` and `00-before-you-start.md`, each feature's directory and
    `README.md`, each group's directory and `README.md`, the setup and teardown
    docs in `common/`, the `README.md` of `common/`, `common/setup/` and
    `common/teardown/`, and each test page, following
@@ -81,7 +82,9 @@ the user agrees.
    a result clear, ask the user.
 3. Keep the summaries in step with the tests: a new, renamed, reordered or
    removed test or group changes the `README.md` of its directory, and a new,
-   renamed, reordered or removed feature changes the section `README.md`. Both
+   renamed, reordered or removed feature changes the section `README.md`. A
+   new, reordered or removed feature, group or test also renumbers the ones
+   after it in its directory, with their titles and every link to them. Both
    change `src/SUMMARY.md` and the `[!NEXT]` cards of the pages before and
    after the change, so that following Next from the section `README.md` still
    visits every feature, group and test in `SUMMARY.md` order. A new, renamed or removed test,

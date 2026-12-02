@@ -22,12 +22,15 @@ src/
   SUMMARY.md
   manual-testing/
     README.md                 the summary of all the manual testing
-    <feature>/
+    00-before-you-start/
+      README.md               the table of contents of Before You Start
+      00-before-you-start.md  what every test needs, and the steps run first
+    <nn>-<feature>/
       README.md               the summary of this feature's tests
-      <test>.md               one page per test
-      <group>/                a group of related tests, at any depth
+      <nn>-<test>.md          one page per test
+      <nn>-<group>/           a group of related tests, at any depth
         README.md
-        <test>.md
+        <nn>-<test>.md
     common/
       README.md               the table of contents of setup/ and teardown/
       setup/
@@ -46,8 +49,20 @@ src/
 - `common/` holds only the setup and teardown docs and the `README.md` of
   `common/`, `common/setup/` and `common/teardown/`, which work as tables of
   contents.
-- Directory and file names are lowercase words joined by hyphens, such as
-  `service/disable-the-service.md`.
+- Every feature, group and test name starts with its place in run order, as
+  two digits and a hyphen. Features number from `01-` in `manual-testing/`,
+  after `00-before-you-start/`. Tests and groups number from `01-` in each
+  feature or group, in one series. `00-` is only for `00-before-you-start/`
+  and its `00-before-you-start.md`.
+- A `README.md` file name has no number, and nor do `common/` and everything
+  in it, names and titles alike.
+- After the number, directory and file names are lowercase words joined by
+  hyphens, such as `02-service/01-disable-the-service.md`.
+- A numbered page's `#` title starts with the same number and a full stop,
+  such as `# 01. Disable The Service`. A `README.md` takes its directory's
+  number, such as `# 02. Service`.
+- Adding, removing or moving a feature, group or test renumbers the ones after
+  it in the same directory, with their titles and every link to them.
 
 ## SUMMARY.md
 
@@ -57,11 +72,13 @@ the setup and teardown docs last, under the `README.md` of `common/`,
 
 ```markdown
 - [Manual Testing](manual-testing/README.md)
-  - [Config File](manual-testing/config-file/README.md)
-    - [Create The Default Config](manual-testing/config-file/create-default-config.md)
-  - [Service](manual-testing/service/README.md)
-    - [Disable The Service](manual-testing/service/disable-the-service.md)
-    - [Enable The Service](manual-testing/service/enable-the-service.md)
+  - [00. Before You Start](manual-testing/00-before-you-start/README.md)
+    - [00. Before You Start](manual-testing/00-before-you-start/00-before-you-start.md)
+  - [01. Config File](manual-testing/01-config-file/README.md)
+    - [01. Create The Default Config](manual-testing/01-config-file/01-create-default-config.md)
+  - [02. Service](manual-testing/02-service/README.md)
+    - [01. Disable The Service](manual-testing/02-service/01-disable-the-service.md)
+    - [02. Enable The Service](manual-testing/02-service/02-enable-the-service.md)
   - [Common](manual-testing/common/README.md)
     - [Setup](manual-testing/common/setup/README.md)
       - [Service Setup](manual-testing/common/setup/service.md)
@@ -70,14 +87,17 @@ the setup and teardown docs last, under the `README.md` of `common/`,
 ```
 
 - Every page in `manual-testing/` is listed, and every listed page exists.
-- Features, groups and tests are listed in the order the tester runs them.
-- The link text of an entry is the page's `#` title.
+- Before You Start comes first, then features, groups and tests in the order
+  the tester runs them, which is the order of their numbers.
+- The link text of an entry is the page's `#` title, number included.
 - Every page except the setup and teardown docs ends with a `[!NEXT]` card
   holding one link to the page after it in this order, with that page's `#`
-  title as its text: from the section `README.md` to the first feature's
-  `README.md`, from a feature or group `README.md` to its first test or group,
-  and from a test to the next test, group or feature. The last test links to
-  the section `README.md`, with `Manual Testing` as its text.
+  title as its text: from the section `README.md` to
+  `00-before-you-start/README.md`, from that to `00-before-you-start.md`, from
+  that to the first feature's `README.md`, from a feature or group `README.md`
+  to its first test or group, and from a test to the next test, group or
+  feature. The last test links to the section `README.md`, with
+  `Manual Testing` as its text.
 - The Common pages form their own chain: `common/README.md` links to
   `setup/README.md`, `common/setup/README.md` to `../teardown/README.md`, and
   `common/teardown/README.md` to the section `README.md`, with
@@ -93,7 +113,7 @@ Every test page has this shape, and nothing else at its top level: no `##`
 headings, and no prose outside the cards and steps.
 
 ````markdown
-# Disable The Service
+# 01. Disable The Service
 
 > [!PURPOSE]
 >
@@ -147,7 +167,7 @@ running (disabled)
 
 > [!NEXT]
 >
-> [Enable The Service](enable-the-service.md)
+> [02. Enable The Service](02-enable-the-service.md)
 ````
 
 ### Purpose
@@ -168,7 +188,7 @@ the other platforms go instead:
 >
 > Only Windows services have a startup type.
 >
-> On Linux and macOS, go straight to [Enable The Service](enable-the-service.md).
+> On Linux and macOS, go straight to [02. Enable The Service](02-enable-the-service.md).
 ```
 
 "Not supported" is not a reason. The platforms named are always among those in
@@ -249,7 +269,8 @@ A teardown doc:
 
 ## Steps
 
-These rules apply to the steps of test pages and of setup and teardown docs.
+These rules apply to the steps of test pages, of setup and teardown docs, and
+of `00-before-you-start.md`.
 
 - Each step does one action, as a `###` heading starting with its number:
   `### 1. Disable the service`.
@@ -352,39 +373,90 @@ in prose.
 
 Linux, macOS and Windows.
 
-## Before You Start
-
-What every test needs, and the warning that the tests change the machine.
-
 ## Features
 
 | Feature | What its tests cover | Platforms |
 | --- | --- | --- |
-| [Config File](config-file/README.md) | Creating the default configuration file. | All |
-| [Service](service/README.md) | Disabling and enabling the service. | All |
+| [00. Before You Start](00-before-you-start/README.md) | What every test needs, and the steps to run before the first test. | All |
+| [01. Config File](01-config-file/README.md) | Creating the default configuration file. | All |
+| [02. Service](02-service/README.md) | Disabling and enabling the service. | All |
 
 > [!NEXT]
 >
-> [Config File](config-file/README.md)
+> [00. Before You Start](00-before-you-start/README.md)
 ````
 
 - Platforms names the platforms, and nothing else.
-- Before You Start lists what every test needs, such as the build under test,
-  accounts and privileges, and anything the tester runs first as `### 1.`
-  steps following [Steps](#steps). It tells the tester what a result with a
-  marching red border means and what to do with it.
-- The Features table lists every feature in test order. Its Platforms column
-  says `All`, or the platforms the feature's tests cover between them,
-  followed by each test that applies to fewer, such as
-  `All; Set The Startup Type is Windows only`.
+- The Features table lists Before You Start, then every feature in test order.
+  Its Platforms column says `All`, or the platforms the feature's tests cover
+  between them, followed by each test that applies to fewer, such as
+  `All; 03. Set The Startup Type is Windows only`.
+
+## Before You Start
+
+`00-before-you-start/README.md` is the table of contents of Before You Start:
+
+````markdown
+# 00. Before You Start
+
+> [!PURPOSE]
+>
+> Before the first test, check you have what every test needs, and run the steps that prepare for it.
+
+| Page | What it covers |
+| --- | --- |
+| [00. Before You Start](00-before-you-start.md) | What every test needs, what an unverified result means, and the steps to run before the first test. |
+
+> [!NEXT]
+>
+> [00. Before You Start](00-before-you-start.md)
+````
+
+`00-before-you-start/00-before-you-start.md` holds what the tester needs
+before the first test:
+
+````markdown
+# 00. Before You Start
+
+> [!PURPOSE]
+>
+> Every test needs the build under test, and an account that can use `sudo` or approve an administrator prompt.
+>
+> These tests change the machine: they disable and enable the `example` service, and write its configuration file.
+>
+> Each test's setup doc records what the test changes, and its teardown doc puts it back.
+>
+> ...
+
+### 1. Check the version under test
+
+> [!WHY]
+>
+> So the tests run the build you mean to test, not an earlier one.
+
+...
+
+> [!NEXT]
+>
+> [01. Config File](../01-config-file/README.md)
+````
+
+- Its `[!PURPOSE]` lists what every test needs, such as the build under test,
+  accounts and privileges, warns that the tests change the machine, and tells
+  the tester what a result with a marching red border means and what to do
+  with it.
+- Anything the tester runs before the first test is `### 1.` steps following
+  [Steps](#steps).
+- It has no `[!SETUP]` or `[!TEARDOWN]`.
+- `[!NEXT]` follows [SUMMARY.md](#summarymd).
 
 ## A feature or group README.md
 
-`<feature>/README.md` summarises the testing of one feature, and a group's
+`<nn>-<feature>/README.md` summarises the testing of one feature, and a group's
 `README.md` the testing of that group:
 
 ````markdown
-# Service
+# 02. Service
 
 > [!PURPOSE]
 >
@@ -394,12 +466,12 @@ What every test needs, and the warning that the tests change the machine.
 
 | Test | What it checks | Platforms |
 | --- | --- | --- |
-| [Disable The Service](disable-the-service.md) | The service stops starting at boot but keeps running. | All |
-| [Enable The Service](enable-the-service.md) | The service starts at boot again. | All |
+| [01. Disable The Service](01-disable-the-service.md) | The service stops starting at boot but keeps running. | All |
+| [02. Enable The Service](02-enable-the-service.md) | The service starts at boot again. | All |
 
 > [!NEXT]
 >
-> [Disable The Service](disable-the-service.md)
+> [01. Disable The Service](01-disable-the-service.md)
 ````
 
 - The Tests table lists every test and group directly in the directory, in run
@@ -442,7 +514,7 @@ are tables of contents of the setup and teardown docs.
 
 | Setup doc | What it does | Used by |
 | --- | --- | --- |
-| [Service Setup](service.md) | Records the service's state and startup type, so the teardown can put them back. | [Disable The Service](../../service/disable-the-service.md), [Enable The Service](../../service/enable-the-service.md) |
+| [Service Setup](service.md) | Records the service's state and startup type, so the teardown can put them back. | [01. Disable The Service](../../02-service/01-disable-the-service.md), [02. Enable The Service](../../02-service/02-enable-the-service.md) |
 
 > [!NEXT]
 >
@@ -474,9 +546,9 @@ mdbook-base settings publish each `README.md` as `README.html`, and a link to a
 `README.md` as a link to that page.
 
 - A link to a summary page names its `README.md`, such as
-  `config-file/README.md` or `../README.md#before-you-start`.
-- A link to any other page names its file, such as `enable-the-service.md`.
-- A link never names a directory alone, such as `config-file/`: the built book
+  `01-config-file/README.md` or `../README.md#platforms`.
+- A link to any other page names its file, such as `02-enable-the-service.md`.
+- A link never names a directory alone, such as `01-config-file/`: the built book
   has no page there.
 - An `#anchor` is the id mdBook gives the heading: lowercase, spaces as hyphens,
   other punctuation dropped.
